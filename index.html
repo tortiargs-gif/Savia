@@ -160,7 +160,7 @@ const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','se
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const mName=m=>MES[+m.slice(5,7)-1]+' '+m.slice(0,4);
 const sumA=L=>L.reduce((s,x)=>s+(+x.a||0),0);
-const W48=48*3600e3;
+const W48=48*3600e3,VER='4 · nube';
 
 const GC=[['comida','Comida','🛒'],['casa','Casa','🏠'],['transporte','Transporte','🚌'],['ocio','Ocio','🎟️'],['ropa','Ropa','👕'],['salud','Salud','💊'],['subs','Suscripciones','🔁'],['otros','Otros','📦']];
 const IC=[['nomina','Nómina','💼'],['extra','Extra','✨'],['regalo','Regalo','🎁'],['ingotro','Otros','➕']];
@@ -259,6 +259,7 @@ function vStart(){const sl=meta.slots.slice().sort((a,b)=>b.upd-a.upd),last=sl.f
   ${last?`<button class="b" data-act="cont" data-id="${last.id}">Seguir con ${esc(last.name)}<small>${last.n} movimientos · ${ago(last.upd)}</small></button>`:''}
   <button class="${last?'b2':'b'}" data-act="smode" data-v="new">Nueva partida</button>
   <button class="b2" data-act="smode" data-v="load">Cargar partida</button>
+  <p class="xs mu" style="text-align:center;margin-top:6px">Versión ${VER}</p>
   ${canInstall()?`<button class="b2" data-act="install" style="background:var(--lf2)">📲 Instalar Savia como app</button>`:''}
   ${startMode==='new'?`<form id="newf" class="card" style="margin-top:6px"><label class="l" for="nn" style="margin-top:0">¿Cómo te llamas?</label><input class="in" id="nn" maxlength="30" placeholder="Tu nombre" autocomplete="given-name">
     <label class="l" for="ni">¿Cuánto te entra al mes? <span class="xs">(opcional)</span></label><input class="in" id="ni" inputmode="decimal" placeholder="Por ejemplo 1.400">
@@ -550,7 +551,9 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,id=f.
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet)closeSheet()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&screen==='app'&&S&&!sheet){if(applyFixed())save();render()}});
 render();
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){let had=!!navigator.serviceWorker.controller,rl=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}had=true});
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{r.update&&r.update()}).catch(()=>{})})}
 }
 </script>
 </body>
