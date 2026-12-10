@@ -100,6 +100,7 @@ details summary::-webkit-details-marker{display:none}
 .split i{display:block;height:100%}
 .leg{display:flex;gap:14px;font-size:12px;color:var(--mu);font-weight:700;flex-wrap:wrap}
 .leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.ccode{font:800 26px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;text-align:center;padding:14px 8px;border-radius:14px;background:var(--cd);border:1px dashed var(--lf);margin:10px 0;-webkit-user-select:all;user-select:all;word-break:break-all}
 .empty{text-align:center;padding:18px 8px;color:var(--mu)}
 /* nav */
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--nav);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
@@ -167,7 +168,7 @@ const CAT={};GC.concat(IC).forEach(c=>CAT[c[0]]={n:c[1],e:c[2]});
 const RES={n:'Antojo resistido',e:'🛡️'};
 
 const MK='saviaf-meta',SK=id=>'saviaf-slot-'+id;
-const DEF={v:2,name:'',hour:0,budget:0,lim:{},mov:[],wait:[],fixed:[],goals:[],tab:'inicio'};
+const DEF={v:2,_mt:0,name:'',hour:0,budget:0,lim:{},mov:[],wait:[],fixed:[],goals:[],tab:'inicio'};
 const fresh=()=>JSON.parse(JSON.stringify(DEF));
 function rd(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
@@ -187,9 +188,11 @@ if(!meta||!Array.isArray(meta.slots)){meta={slots:[],last:null,theme:'auto'};
 
 let S=null,cur=null,screen='start',startMode=null,sheet=null,add={},mon=mk(today()),flt='all',q='',undoSnap=null;
 
-function save(){if(!cur)return;if(!wr(SK(cur),S))toast('No se pudo guardar: el navegador no deja');const sl=meta.slots.find(x=>x.id===cur);if(sl){sl.name=S.name||'Sin nombre';sl.upd=Date.now();sl.n=S.mov.length}meta.last=cur;wr(MK,meta)}
-function openSlot(id){const o=rd(SK(id));if(!o){toast('No se pudo abrir esa partida');return}S=norm(o);cur=id;screen='app';mon=mk(today());const n=applyFixed();save();render();scrollTo(0,0);if(n)toast(n===1?'Se ha apuntado un pago fijo de este mes':'Se han apuntado '+n+' pagos fijos de este mes')}
-function newSlot(s){const id=uid();S=s;cur=id;meta.slots.push({id,name:s.name||'Sin nombre',upd:Date.now(),n:s.mov.length});screen='app';mon=mk(today());applyFixed();save();render();scrollTo(0,0)}
+let lastJ='';
+const bodyJ=()=>{const t=S.tab,m=S._mt;S.tab='';S._mt=0;const j=JSON.stringify(S);S.tab=t;S._mt=m;return j};
+function save(){if(!cur)return;const j=bodyJ();if(j!==lastJ){S._mt=Date.now();lastJ=j;cloudSoon()}if(!wr(SK(cur),S))toast('No se pudo guardar: el navegador no deja');const sl=meta.slots.find(x=>x.id===cur);if(sl){sl.name=S.name||'Sin nombre';sl.upd=Date.now();sl.n=S.mov.length}meta.last=cur;wr(MK,meta)}
+function openSlot(id){const o=rd(SK(id));if(!o){toast('No se pudo abrir esa partida');return}S=norm(o);cur=id;screen='app';mon=mk(today());const n=applyFixed();lastJ=bodyJ();save();render();scrollTo(0,0);if(cCred())setTimeout(cloudCheck,1200);if(n)toast(n===1?'Se ha apuntado un pago fijo de este mes':'Se han apuntado '+n+' pagos fijos de este mes')}
+function newSlot(s){const id=uid();lastJ='';S=s;cur=id;meta.slots.push({id,name:s.name||'Sin nombre',upd:Date.now(),n:s.mov.length});screen='app';mon=mk(today());applyFixed();save();render();scrollTo(0,0)}
 function snap(){undoSnap=JSON.stringify(S)}
 
 /* ---------- avisos ---------- */
@@ -261,7 +264,8 @@ function vStart(){const sl=meta.slots.slice().sort((a,b)=>b.upd-a.upd),last=sl.f
     <label class="l" for="ni">¿Cuánto te entra al mes? <span class="xs">(opcional)</span></label><input class="in" id="ni" inputmode="decimal" placeholder="Por ejemplo 1.400">
     <label class="l" for="nb">¿Cuánto quieres gastar al mes? <span class="xs">(opcional)</span></label><input class="in" id="nb" inputmode="decimal" placeholder="Sin contar lo que quieres ahorrar">
     <p class="xs mu" style="margin-top:8px">Con el presupuesto, Savia te dice cada día cuánto te queda para hoy.</p><button class="b" style="margin-top:6px">Empezar</button></form>`:''}
-  ${startMode==='load'?`<div class="card" style="margin-top:6px"><h2>Partidas guardadas</h2>${sl.length?sl.map(x=>`<div class="slot"><span class="tx"><span class="t1">${esc(x.name)}</span><span class="t2">${x.n} movimientos · ${ago(x.upd)}</span></span><button class="bs y" data-act="cont" data-id="${x.id}">Abrir</button><button class="bs" data-act="sdel" data-id="${x.id}">Borrar</button></div>`).join(''):'<p class="mu sm">Aún no hay ninguna en este navegador.</p>'}
+  ${startMode==='load'?`<div class="card" style="margin-top:6px"><h2>Partidas guardadas</h2>${sl.length?sl.map(x=>`<div class="slot"><span class="tx"><span class="t1">${esc(x.name)}</span><span class="t2">${cCred(x.id)?'☁️ ':''}${x.n} movimientos · ${ago(x.upd)}</span></span><button class="bs y" data-act="cont" data-id="${x.id}">Abrir</button><button class="bs" data-act="sdel" data-id="${x.id}">Borrar</button></div>`).join(''):'<p class="mu sm">Aún no hay ninguna en este navegador.</p>'}
+    <label class="l" for="clc">☁️ Desde la nube</label><p class="xs mu" style="margin-bottom:8px">Tu código SAV y tu PIN.</p><input class="in" id="clc" placeholder="SAV-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false"><div style="display:flex;gap:8px;margin-top:8px"><input class="in" id="clp" type="password" inputmode="numeric" maxlength="4" placeholder="PIN" style="flex:1"><button class="bs y" id="clb" data-act="cload" style="padding:0 18px">Cargar</button></div>
     <label class="l" for="lc">O pega un código de copia</label><textarea class="in" id="lc" placeholder="Código copiado desde Ajustes"></textarea><button class="b2" data-act="lcode" style="margin-top:8px">Cargar código</button></div>`:''}
   </div>`}
 
@@ -369,6 +373,7 @@ function vSet(){const th=meta.theme||'auto';
   <label class="l" for="shr">¿Cuánto ganas por hora? <span class="xs">(para ver tus gastos en horas de trabajo)</span></label><input class="in" id="shr" inputmode="decimal" value="${S.hour?String(S.hour).replace('.',','):''}" placeholder="Ej. 9,50">
   <details style="margin-top:8px"><summary class="sm">No lo sé: calcularlo</summary><div class="two" style="margin-top:6px"><input class="in" id="cs" inputmode="decimal" placeholder="Sueldo neto al mes"><input class="in" id="ch" inputmode="decimal" placeholder="Horas a la semana"></div><button class="b2" data-act="calc" style="margin-top:8px">Calcular</button></details>
   <label class="l">Aspecto</label><div class="chips">${[['auto','Como el móvil'],['light','Claro'],['dark','Oscuro']].map(t=>`<button class="chip${th===t[0]?' on':''}" data-act="theme" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>
+  ${vCloud()}
   <label class="l">Copia de seguridad</label><p class="xs mu">Copia el código y guárdalo. Con él recuperas tu partida en cualquier móvil.</p><button class="b2" data-act="exp">Copiar código</button><textarea class="in" id="bk" readonly style="margin-top:8px;display:none"></textarea>
   ${canInstall()?'<button class="b2" data-act="install" style="margin-top:18px;background:var(--lf2)">📲 Instalar Savia como app</button>':''}<button class="b2" data-act="home" style="margin-top:${canInstall()?8:18}px">Volver a la portada</button>`}
 function vGoal(id){const g=gOf(id);if(!g)return '<p>Esta meta ya no existe.</p>';const L=sortM(S.mov.filter(x=>x.k==='a'&&x.g===id));
@@ -376,11 +381,72 @@ function vGoal(id){const g=gOf(id);if(!g)return '<p>Esta meta ya no existe.</p>'
   <label class="l" for="egt">Cuánto necesitas</label><input class="in" id="egt" data-gid="${id}" inputmode="decimal" value="${g.t}">
   <label class="l">Aportes</label>${L.length?L.map(rowM).join(''):'<p class="sm mu">Aún ninguno.</p>'}<button class="b2" data-act="gdel" data-id="${id}" style="margin-top:14px">Quitar meta</button><p class="xs mu" style="margin-top:6px">Lo que tenía ahorrado pasa a la hucha.</p>`}
 function vToMeta(id){const x=S.mov.find(y=>y.id===id);if(!x)return '';return `<h3>¡Bien resistido!</h3><p>Son <b>${eur(x.a)}</b> que siguen contigo. ¿Los mandas a una meta para que crezca?</p><div class="chips" style="margin-bottom:14px">${S.goals.map(g=>`<button class="chip" data-act="tometa2" data-id="${id}" data-v="${g.id}">🌱 ${esc(g.n)}</button>`).join('')}</div><button class="b2" data-act="close">No, solo apuntarlo</button>`}
-function renderSheet(){if(!sheet)return;const p=$('#pn');p.innerHTML='<div class="grab"></div>'+(sheet==='add'?vAdd():sheet==='set'?vSet():sheet==='install'?vInstall():sheet.indexOf('goal:')===0?vGoal(sheet.slice(5)):sheet.indexOf('tometa:')===0?vToMeta(sheet.slice(7)):'')}
+function renderSheet(){if(!sheet)return;const p=$('#pn');p.innerHTML='<div class="grab"></div>'+(sheet==='add'?vAdd():sheet==='set'?vSet():sheet==='install'?vInstall():sheet==='msg'?msgH:sheet==='code'?vCode():sheet==='newer'?vNewer():sheet.indexOf('goal:')===0?vGoal(sheet.slice(5)):sheet.indexOf('tometa:')===0?vToMeta(sheet.slice(7)):'')}
 function openSheet(m){sheet=m;renderSheet();$('#sh').className='op';document.body.style.overflow='hidden';$('#pn').scrollTop=0}
 function closeSheet(){sheet=null;$('#sh').className='';document.body.style.overflow=''}
 function openAdd(mode,o){add=Object.assign({mode:mode||'g',a:'',t:'',c:mode==='i'?'nomina':'comida',need:true,g:'',d:today(),id:null},o||{});openSheet('add');if(!add.id)setTimeout(()=>{const a=$('#aa');if(a)a.focus()},260)}
 function syncAdd(){const a=$('#aa'),t=$('#at'),d=$('#ad');if(a)add.a=a.value;if(t)add.t=t.value;if(d&&d.value)add.d=d.value}
+
+/* ---------- nube: código + PIN (mismo Supabase que ORVIK, datos cifrados) ---------- */
+const CLOUD_URL='https://mwnuyjhclwtiaeseqzrn.supabase.co',CLOUD_KEY='sb_publishable_prwjzvNzQieJiHwIaEF-CA_O7mAolk7';
+const CLA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const b64=u=>{let s='';new Uint8Array(u).forEach(x=>s+=String.fromCharCode(x));return btoa(s)},ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const canCrypto=()=>!!(window.crypto&&crypto.subtle&&window.TextEncoder&&window.isSecureContext!==false);
+const cCred=id=>(id||cur)?rd('saviaf-cl-'+(id||cur)):null;
+function cSet(c,id){const k='saviaf-cl-'+(id||cur);try{if(c)localStorage.setItem(k,JSON.stringify(c));else localStorage.removeItem(k)}catch(e){}}
+function cNewCode(){const b=crypto.getRandomValues(new Uint8Array(8));let s='';b.forEach(x=>s+=CLA[x%32]);return 'SAV-'+s.slice(0,4)+'-'+s.slice(4)}
+function cNorm(c){c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length===11&&c.indexOf('SAV')===0)c=c.slice(3);return c.length===8?'SAV-'+c.slice(0,4)+'-'+c.slice(4):''}
+async function cKey(pin,code){const b=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:new TextEncoder().encode('savia|'+code),iterations:150000,hash:'SHA-256'},b,{name:'AES-GCM',length:256},true,['encrypt','decrypt'])}
+async function cRpc(fn,body,keep){const ac2=new AbortController(),t=setTimeout(()=>ac2.abort(),15000),bd=JSON.stringify(body);
+  try{const r=await fetch(CLOUD_URL+'/rest/v1/rpc/'+fn,{method:'POST',signal:ac2.signal,keepalive:!!keep&&bd.length<60000,headers:{apikey:CLOUD_KEY,'Content-Type':'application/json'},body:bd});if(!r.ok)throw new Error('http '+r.status);return await r.json()}finally{clearTimeout(t)}}
+async function cDecrypt(d,key){const p=d.split('.'),pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(p[1])},key,ub64(p[2]));return JSON.parse(new TextDecoder().decode(pt))}
+async function cUpload(keep){const id=cur,cr=cCred(id);if(!cr||!S)return false;
+  const key=await crypto.subtle.importKey('raw',ub64(cr.k),'AES-GCM',false,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify({s:S,w:cr.w})));
+  const ok=await cRpc('orvik_put',{p_code:cr.c,p_data:'1.'+b64(iv)+'.'+b64(ct),p_wk:cr.w},keep);
+  const c2=cCred(id);if(c2){if(ok===true){c2.t=Date.now();c2.e=0}else c2.e=1;cSet(c2,id)}return ok===true}
+let cT=null,cBusy=0;
+function cloudSoon(){if(!cCred()||!canCrypto())return;clearTimeout(cT);cT=setTimeout(cloudNow,4000)}
+async function cloudNow(keep){clearTimeout(cT);cT=null;if(cBusy||!S||!cCred())return false;cBusy=1;let ok=false;
+  try{ok=await cUpload(keep)}catch(e){const cr=cCred();if(cr){cr.e=1;cSet(cr)}}cBusy=0;const el=$('#cst');if(el)el.textContent=cAgo();return ok}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&cT)cloudNow(true)});
+function cAgo(){const cr=cCred();if(!cr)return '';if(cr.e)return 'No se pudo subir la última vez. Lo vuelve a intentar solo.';if(!cr.t)return 'Aún no se ha subido';const m=Math.round((Date.now()-cr.t)/6e4);return 'Guardado en la nube '+(m<1?'ahora mismo':m<60?'hace '+m+' min':m<1440?'hace '+Math.round(m/60)+' h':'hace '+Math.round(m/1440)+' días')}
+let msgH='';
+function cFail(e){const m=String(e&&e.message||e||''),off=navigator.onLine===false;let t,w;
+  if(m==='crypto'){t='Aquí no se puede usar la nube';w='Estás abriendo Savia en una vista previa (dentro de Claude, WhatsApp, Archivos…). Ábrela desde su enlace de GitHub Pages en Safari o Chrome, o desde la app instalada.'}
+  else if(off){t='No tienes internet';w='Conéctate y vuelve a probar.'}
+  else if(/^http \d+/.test(m)){t='La nube ha respondido con un error ('+m.slice(5)+')';w='Puede que el proyecto de Supabase esté pausado. Entra en supabase.com y reactívalo.'}
+  else if(e&&e.name==='AbortError'){t='La nube tarda demasiado';w='Prueba otra vez en un rato.'}
+  else{t='No se pudo conectar con la nube';w='Si la abres dentro de Claude, WhatsApp o Archivos, esa vista previa bloquea internet. Ábrela desde su enlace de GitHub Pages en Safari o Chrome, o desde la app instalada.'}
+  msgH=`<h3>${esc(t)}</h3><p class="mu">${esc(w)}</p><p class="xs mu">Detalle: ${esc(((e&&e.name)||'')+' '+m).trim()||'—'}</p><button class="b2" data-act="close">Vale</button>`;openSheet('msg')}
+async function cloudOn(){const pin=($('#cpin')||{}).value||'';if(!/^\d{4}$/.test(pin)){toast('El PIN son 4 cifras');return}if(!canCrypto()){cFail(new Error('crypto'));return}
+  const b=$('#cbtn');if(b){b.disabled=true;b.textContent='Activando…'}
+  try{const code=cNewCode(),k=await cKey(pin,code),raw=await crypto.subtle.exportKey('raw',k),w=b64(crypto.getRandomValues(new Uint8Array(18)));
+    cSet({c:code,k:b64(raw),w,t:0});const ok=await cUpload();if(!ok)throw new Error('no se aceptó');ding(990);openSheet('code');save()}
+  catch(e){cSet(null);cFail(e);if(b){b.disabled=false;b.textContent='Activar nube'}}}
+async function cloudLoad(){const code=cNorm(($('#clc')||{}).value),pin=($('#clp')||{}).value||'';
+  if(!code){toast('Ese código no está bien escrito');return}if(!/^\d{4}$/.test(pin)){toast('Escribe tu PIN (4 cifras)');return}if(!canCrypto()){cFail(new Error('crypto'));return}
+  const b=$('#clb'),done=()=>{if(b){b.disabled=false;b.textContent='Cargar'}};if(b){b.disabled=true;b.textContent='Cargando…'}
+  let d;try{d=await cRpc('orvik_get',{p_code:code})}catch(e){done();cFail(e);return}
+  if(!d||typeof d!=='string'){done();toast('No hay ninguna partida con ese código');return}
+  let o,raw;try{const k=await cKey(pin,code);o=await cDecrypt(d,k);raw=await crypto.subtle.exportKey('raw',k)}catch(e){done();toast('PIN incorrecto');return}
+  if(!o||!o.s){done();toast('Ese código no es de Savia');return}
+  let sl=meta.slots.find(x=>{const c=cCred(x.id);return c&&c.c===code}),id=sl?sl.id:uid();const st=norm(o.s);
+  if(!sl)meta.slots.push({id,name:st.name||'Partida',upd:Date.now(),n:st.mov.length});wr(SK(id),st);wr(MK,meta);
+  cSet({c:code,k:b64(raw),w:o.w,t:Date.now()},id);done();openSlot(id);toast('Partida cargada desde la nube')}
+let cChkT=0,cNew=null;
+async function cloudCheck(){if(screen!=='app'||!S||!cCred()||!canCrypto())return;cChkT=Date.now();const id=cur,cr=cCred();
+  try{const d=await cRpc('orvik_get',{p_code:cr.c});if(!d||typeof d!=='string'||id!==cur)return;
+    const key=await crypto.subtle.importKey('raw',ub64(cr.k),'AES-GCM',false,['decrypt']),o=await cDecrypt(d,key),r=o&&o.s;if(!r)return;
+    if((r._mt||0)>(S._mt||0)+3000&&!sheet){cNew=r;openSheet('newer')}else if((S._mt||0)>(r._mt||0)+3000)cloudSoon()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-cChkT>60000)setTimeout(cloudCheck,800)});
+function vNewer(){const r=cNew;if(!r)return '';const m=Math.max(1,Math.round((Date.now()-r._mt)/6e4));
+  return `<h3>Hay una versión más nueva en la nube</h3><p class="mu">La guardaste en otro dispositivo ${m<60?'hace '+m+' min':m<1440?'hace '+Math.round(m/60)+' h':'hace '+Math.round(m/1440)+' días'}. ¿La cargo aquí?</p><button class="b" data-act="ctake">Cargar la nueva</button><button class="b2" data-act="close" style="margin-top:8px">Ahora no</button>`}
+function vCode(){const cr=cCred();if(!cr)return '';return `<h3>Tu código de nube</h3><div class="ccode">${cr.c}</div><p class="sm mu">Apúntalo. En otro móvil: <b>Cargar partida → Desde la nube</b>, con este código y tu PIN. Sin el PIN nadie puede leer tu partida.</p><button class="b" data-act="ccopy">Copiar código</button><button class="b2" data-act="close" style="margin-top:8px">Listo</button>`}
+function vCloud(){const cr=cCred();
+  if(cr)return `<label class="l">☁️ Nube</label><div class="card tip" style="box-shadow:none;margin:0"><b>Nube activada</b><div class="sm" id="cst">${esc(cAgo())}</div><div class="ccode">${cr.c}</div><p class="xs" style="margin-bottom:8px">Se guarda sola cada vez que cambias algo. En otro móvil usa este código y tu PIN.</p><div class="acts"><button class="bs" style="background:var(--cd)" data-act="cnow">Subir ahora</button><button class="bs" style="background:var(--cd)" data-act="ccopy">Copiar código</button><button class="bs" style="background:var(--cd)" data-act="coff">Desactivar aquí</button></div></div>`;
+  return `<label class="l" for="cpin">☁️ Guardar en la nube</label><p class="xs mu">Un código corto y un PIN. Se guarda sola y la recuperas en cualquier móvil.</p><div style="display:flex;gap:8px"><input class="in" id="cpin" type="password" inputmode="numeric" maxlength="4" placeholder="Elige un PIN de 4 cifras" style="flex:1"><button class="bs y" id="cbtn" data-act="con" style="padding:0 14px">Activar nube</button></div>`}
 
 /* ---------- instalar como app ---------- */
 let bip=null;
@@ -415,12 +481,18 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act],[data
   if(a==='undo'){if(undoSnap){S=norm(JSON.parse(undoSnap));undoSnap=null;save();render();if(sheet)closeSheet();$('#toast').className='';toast('Deshecho')}return}
   if(a==='smode'){startMode=startMode===v?null:v;render();setTimeout(()=>{const f=$(v==='new'?'#nn':'#lc');if(f&&startMode)f.scrollIntoView({behavior:'smooth',block:'center'})},50);return}
   if(a==='cont'){openSlot(id);return}
-  if(a==='sdel'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro?';b.className='bs n';return}try{localStorage.removeItem(SK(id))}catch(x){}meta.slots=meta.slots.filter(x=>x.id!==id);if(meta.last===id)meta.last=null;wr(MK,meta);render();toast('Partida borrada');return}
+  if(a==='sdel'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro?';b.className='bs n';return}try{localStorage.removeItem(SK(id))}catch(x){}cSet(null,id);meta.slots=meta.slots.filter(x=>x.id!==id);if(meta.last===id)meta.last=null;wr(MK,meta);render();toast('Partida borrada');return}
   if(a==='lcode'){const c=($('#lc').value||'').trim();if(!c){toast('Pega primero el código');return}let o;try{o=dec(c)}catch(x){toast('Ese código no es válido');return}
     if(!o||typeof o!=='object'){toast('Ese código no es válido');return}newSlot(o.v===2?norm(o):o.cash?fromOld(o):norm(o));toast('Partida cargada');return}
+  if(a==='cload'){cloudLoad();return}
   if(a==='install'){if(bip){const e2=bip;bip=null;e2.prompt();e2.userChoice.then(c=>{if(c.outcome!=='accepted')toast('Cuando quieras, lo tienes aquí');render()}).catch(()=>{})}else openSheet('install');return}
   if(!S)return;
   switch(a){
+  case 'con':cloudOn();return;
+  case 'cnow':cloudNow().then(ok=>toast(ok?'Subido a la nube':'No se pudo subir ahora'));return;
+  case 'ccopy':{const cr=cCred();if(cr&&navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(cr.c).then(()=>toast('Código copiado'),()=>toast('Apúntalo: '+cr.c));else if(cr)toast('Apúntalo: '+cr.c);return}
+  case 'coff':if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Toca otra vez';return}cSet(null);renderSheet();render();toast('Nube desactivada en este móvil (la copia sigue en la nube)');return;
+  case 'ctake':{const r=cNew;cNew=null;if(!r)return;S=norm(r);lastJ=bodyJ();wr(SK(cur),S);closeSheet();render();toast('Cargada la versión de la nube');const cr=cCred();if(cr){cr.t=Date.now();cSet(cr)}return}
   case 'add':openAdd(v||'g',v==='a'&&id?{g:id}:null);return;
   case 'set':openSheet('set');return;
   case 'mon':mon=addM(mon,+v);if(mon>mk(today()))mon=mk(today());render();return;

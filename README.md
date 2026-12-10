@@ -14,6 +14,7 @@ Savia es una app de una sola página, sin instalación ni servidor. Tus datos se
 - **Límites por categoría**, con aviso cuando te pasas.
 - **Metas:** cada meta de ahorro es un árbol que crece con cada euro, con plazo y ritmo estimado.
 - **Informe:** el mes en una frase, gráfico de seis meses, en qué se va el dinero, necesidad o capricho, arrepentimiento, antojos resistidos y tasa de ahorro.
+- **Nube:** activa la nube con un PIN de 4 cifras y te da un código SAV-XXXX-XXXX. Se guarda sola, cifrada con tu PIN, y en otro móvil la cargas con el código y el PIN. Si en otro dispositivo hay una versión más nueva, te avisa.
 - **Partidas:** varias partidas, copia de seguridad con un código y portada para seguir, crear o cargar.
 
 ## Instalarla como app
