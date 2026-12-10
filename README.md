@@ -1,21 +1,21 @@
 # Savia
 
-Tu bosque de hábitos. Cada ritual es un árbol que crece contigo.
+Tu dinero, con raíz. Una app de finanzas personales que cada día te dice cuánto puedes gastar.
 
 ## Qué es
 
 Savia es una app de una sola página, sin instalación ni servidor. Tus datos se quedan en tu navegador.
 
-- **Bosque:** cada ritual es un árbol (roble, pino, cerezo, abedul u olivo), y cada especie significa algo. Lo riegas los días que le tocan y crece de semilla a árbol viejo.
-- **Sol del día:** el árbol que pones al sol cuenta doble si lo riegas.
-- **Salud:** un árbol se pone mustio o seco si no lo cuidas; se puede podar o abonar con notas.
-- **Mantos y lluvia de savia:** los mantos protegen tu racha, y un día redondo da un riego extra a todo el bosque.
-- **Sombra:** temporizador de concentración dedicado a un árbol.
-- **Despensa:** el presupuesto como leña del mes, antojos resistidos, botes de ahorro, gastos valorados a los dos días y su coste en horas de trabajo.
-- **Anillos:** el año como los anillos de un tronco, cuaderno de campo y cartas a tu yo del futuro.
-- **Cabaña:** tu semana, visitantes del bosque, hitos y copia de seguridad.
-- **Partidas:** puedes tener varias, cargarlas desde un código y cambiar de una a otra en la portada.
+- **Puedes gastar hoy:** con tu presupuesto del mes, los días que quedan y los pagos fijos que aún te faltan, te dice cuánto te queda para hoy y si vas por encima o por debajo de tu ritmo.
+- **Apuntar en un toque:** gastos, ingresos y ahorro, con categoría y fecha. Cada gasto se traduce a horas de tu trabajo.
+- **¿Valió la pena?:** los caprichos se valoran dos días después, con la cabeza fría.
+- **Lista de espera:** lo que te apetece comprar espera 48 h antes de decidir. Si ya no lo quieres, ese dinero puede ir a una meta.
+- **Pagos fijos:** alquiler y suscripciones se apuntan solos el día que toca, con lo que cuestan al año y lo que pagas por cosas que casi no usas.
+- **Límites por categoría**, con aviso cuando te pasas.
+- **Metas:** cada meta de ahorro es un árbol que crece con cada euro, con plazo y ritmo estimado.
+- **Informe:** el mes en una frase, gráfico de seis meses, en qué se va el dinero, necesidad o capricho, arrepentimiento, antojos resistidos y tasa de ahorro.
+- **Partidas:** varias partidas, copia de seguridad con un código y portada para seguir, crear o cargar.
 
 ## Usarla
 
-Abre `index.html` en el navegador. Para publicarla, activa GitHub Pages en este repositorio (rama `main`, carpeta raíz).
+Abre `index.html` en el navegador. Para publicarla, activa GitHub Pages en este repositorio (Settings → Pages → rama `main`, carpeta raíz).
