@@ -16,6 +16,10 @@ Savia es una app de una sola página, sin instalación ni servidor. Tus datos se
 - **Informe:** el mes en una frase, gráfico de seis meses, en qué se va el dinero, necesidad o capricho, arrepentimiento, antojos resistidos y tasa de ahorro.
 - **Partidas:** varias partidas, copia de seguridad con un código y portada para seguir, crear o cargar.
 
+## Instalarla como app
+
+Savia es una app web instalable: abre su enlace de GitHub Pages en el móvil y toca **Instalar Savia como app** en la portada. En Android se instala directamente desde Chrome; en iPhone, desde Safari con Compartir → Añadir a pantalla de inicio. Una vez instalada funciona sin internet.
+
 ## Usarla
 
 Abre `index.html` en el navegador. Para publicarla, activa GitHub Pages en este repositorio (Settings → Pages → rama `main`, carpeta raíz).
